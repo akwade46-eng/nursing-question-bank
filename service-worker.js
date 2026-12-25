@@ -29,13 +29,13 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // PDF files: always fetch directly.
+  // PDF files: fetch directly without returning cached HTML.
   if (url.pathname.toLowerCase().endsWith(".pdf")) {
     event.respondWith(fetch(request));
     return;
   }
 
-  // Pages: network first.
+  // Website pages: network first, cache as offline fallback.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
@@ -53,6 +53,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Other files.
   event.respondWith(
     caches.match(request).then(cached =>
       cached || fetch(request)
